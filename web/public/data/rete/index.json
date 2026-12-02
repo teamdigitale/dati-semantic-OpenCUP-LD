@@ -12,9 +12,9 @@
       "description": "Grafo Linked Data dell'hub PA Digitale: progetti OpenCUP, CUP↔CIG, candidature, lotti ANAC/SCP, enti IndicePA, ontologia PublicInvestment e vocabolari controllati delle tipologie di intervento.",
       "file": "opencup-hub.rete",
       "path": "data/rete/opencup-hub.rete",
-      "size_bytes": 543653,
+      "size_bytes": 543774,
       "quads": 36257,
-      "content_hash": "995c2854171a775797927244425014fc",
+      "content_hash": "4cffe69c54d1cc2e4465448264c07609",
       "source_files": [
         "LD/ttl/all.ttl",
         "LD/ontologies/public-investment/latest/public-investment.ttl",
@@ -40,10 +40,10 @@
           "dimension": "contracts"
         },
         {
-          "id": "opencup-dettaglio-cup-funivia",
-          "title": "Dettaglio del CUP B31B21006780001",
-          "question": "Come si collegano progetto, titolare, lotto, aggiudicazione e vincitore per il CUP B31B21006780001?",
-          "sparql": "PREFIX pi: <https://w3id.org/italia/PublicInvestment/onto/PublicInvestment/>\nPREFIX pctr: <https://w3id.org/italia/onto/PublicContract/>\nPREFIX cov: <https://w3id.org/italia/onto/COV/>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX l0: <https://w3id.org/italia/onto/l0/>\nSELECT ?lot ?notice ?noticeTitle ?award ?awardDate ?awardAmount ?titolareName ?winnerName\nWHERE {\n  VALUES ?cup { <https://w3id.org/italia/PublicInvestment/data/CUP/B31B21006780001> }\n  OPTIONAL { ?cup pi:ha_soggetto_titolare ?titolare .\n    OPTIONAL { ?titolareOrg owl:sameAs ?titolare ; cov:legalName ?titolareName . }\n  }\n  OPTIONAL {\n    ?lot a pctr:Lot ; pctr:hasProject ?cup .\n    OPTIONAL { ?notice a pctr:ContractNotice ; pctr:hasLot ?lot ; l0:name ?noticeTitle . }\n    OPTIONAL {\n      ?award a pctr:Award ; pctr:awardedLot ?lot .\n      OPTIONAL { ?award pctr:awardDate ?awardDate . }\n      OPTIONAL { ?award pctr:awardAmount ?awardAmount . }\n      OPTIONAL { ?award pctr:hasWinner ?winner .\n        OPTIONAL { ?winner cov:legalName ?winnerName . }\n      }\n    }\n  }\n}\nLIMIT 50",
+          "id": "opencup-dettaglio-cup-rutigliano",
+          "title": "Dettaglio del CUP H41J22000090001",
+          "question": "Come si collegano progetto, titolare, lotto, bando, aggiudicazioni e vincitori per il CUP H41J22000090001?",
+          "sparql": "PREFIX pi: <https://w3id.org/italia/PublicInvestment/onto/PublicInvestment/>\nPREFIX pctr: <https://w3id.org/italia/onto/PublicContract/>\nPREFIX cov: <https://w3id.org/italia/onto/COV/>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX l0: <https://w3id.org/italia/onto/l0/>\nSELECT ?lot ?notice ?noticeTitle ?award ?awardDate ?awardAmount ?titolareName ?winnerName\nWHERE {\n  VALUES ?cup { <https://w3id.org/italia/PublicInvestment/data/CUP/H41J22000090001> }\n  ?cup a pi:Progetto_di_investimento_pubblico .\n  OPTIONAL { ?cup pi:ha_soggetto_titolare ?titolare .\n    OPTIONAL { ?titolareOrg owl:sameAs ?titolare ; cov:legalName ?titolareName . }\n  }\n  OPTIONAL {\n    ?lot a pctr:Lot ; pctr:hasProject ?cup .\n    OPTIONAL { ?notice a pctr:ContractNotice ; pctr:hasLot ?lot ; l0:name ?noticeTitle . }\n    OPTIONAL {\n      ?award a pctr:Award ; pctr:awardedLot ?lot .\n      OPTIONAL { ?award pctr:awardDate ?awardDate . }\n      OPTIONAL { ?award pctr:awardAmount ?awardAmount . }\n      OPTIONAL { ?award pctr:hasWinner ?winner .\n        OPTIONAL { ?winner cov:legalName ?winnerName . }\n      }\n    }\n  }\n}\nLIMIT 50",
           "dimension": "integration"
         },
         {
@@ -68,7 +68,7 @@
           "dimension": "contracts"
         }
       ],
-      "input_fingerprint": "094dddfa8f7e5d9e2f63fe9ae8d2fe254e1b917e8036783e5b65618cf99746ad",
+      "input_fingerprint": "dd8fdacc65cc0d66786214841e2d77f602a94f4d3af64c96c06a3aac33b40ccb",
       "rete_graph_version": "0.7.8"
     },
     {

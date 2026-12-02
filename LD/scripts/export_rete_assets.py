@@ -112,9 +112,9 @@ MAIN_EXAMPLES = (
         dimension="contracts",
     ),
     ExampleQuery(
-        id="opencup-dettaglio-cup-funivia",
-        title="Dettaglio del CUP B31B21006780001",
-        question="Come si collegano progetto, titolare, lotto, aggiudicazione e vincitore per il CUP B31B21006780001?",
+        id="opencup-dettaglio-cup-rutigliano",
+        title="Dettaglio del CUP H41J22000090001",
+        question="Come si collegano progetto, titolare, lotto, bando, aggiudicazioni e vincitori per il CUP H41J22000090001?",
         sparql=sparql(
             """
             PREFIX pi: <https://w3id.org/italia/PublicInvestment/onto/PublicInvestment/>
@@ -124,7 +124,8 @@ MAIN_EXAMPLES = (
             PREFIX l0: <https://w3id.org/italia/onto/l0/>
             SELECT ?lot ?notice ?noticeTitle ?award ?awardDate ?awardAmount ?titolareName ?winnerName
             WHERE {
-              VALUES ?cup { <https://w3id.org/italia/PublicInvestment/data/CUP/B31B21006780001> }
+              VALUES ?cup { <https://w3id.org/italia/PublicInvestment/data/CUP/H41J22000090001> }
+              ?cup a pi:Progetto_di_investimento_pubblico .
               OPTIONAL { ?cup pi:ha_soggetto_titolare ?titolare .
                 OPTIONAL { ?titolareOrg owl:sameAs ?titolare ; cov:legalName ?titolareName . }
               }
@@ -517,8 +518,11 @@ def run_example_checks(graph: rete.Graph, spec: DatasetSpec) -> None:
         except Exception as exc:  # noqa: BLE001 - report every example id in the export error
             failures.append(f"{example.id}: {exc}")
             continue
-        if isinstance(result, list) and not result:
-            failures.append(f"{example.id}: nessun risultato")
+        if isinstance(result, list):
+            if not result:
+                failures.append(f"{example.id}: nessun risultato")
+            elif all(isinstance(row, dict) and not row for row in result):
+                failures.append(f"{example.id}: righe senza variabili legate")
         warnings = graph.last_warnings()
         if warnings:
             print(f"[rete] {spec.id}/{example.id}: warning SPARQL: {warnings[0].get('message')}")
