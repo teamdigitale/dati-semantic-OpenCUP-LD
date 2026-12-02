@@ -12,9 +12,9 @@
       "description": "Grafo Linked Data dell'hub PA Digitale: progetti OpenCUP, CUP↔CIG, candidature, lotti ANAC/SCP, enti IndicePA, ontologia PublicInvestment e vocabolari controllati delle tipologie di intervento.",
       "file": "opencup-hub.rete",
       "path": "data/rete/opencup-hub.rete",
-      "size_bytes": 544425,
+      "size_bytes": 543653,
       "quads": 36257,
-      "content_hash": "cccf4d1f28b741c3030d930c6d64c109",
+      "content_hash": "995c2854171a775797927244425014fc",
       "source_files": [
         "LD/ttl/all.ttl",
         "LD/ontologies/public-investment/latest/public-investment.ttl",
@@ -23,7 +23,7 @@
         "LD/controlled-vocabularies/tipologia-intervento/latest/tipologia_intervento.ttl"
       ],
       "license_note": "Licenze miste: verificare la pagina Fonti del sito e le note di provenienza dei singoli dataset prima del riuso.",
-      "examples_count": 4,
+      "examples_count": 6,
       "examples": [
         {
           "id": "opencup-conteggi-hub",
@@ -52,9 +52,23 @@
           "question": "Quali settori di intervento ricoprono più progetti, con etichette SKOS italiane?",
           "sparql": "PREFIX pi: <https://w3id.org/italia/PublicInvestment/onto/PublicInvestment/>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nSELECT ?settore ?label (COUNT(DISTINCT ?cup) AS ?progetti)\nWHERE {\n  ?cup pi:ha_intervento_di_investimento_pubblico ?intervento .\n  ?intervento pi:ha_settore_intervento ?settore .\n  ?settore skos:prefLabel ?label .\n  FILTER(lang(?label) = \"it\")\n}\nGROUP BY ?settore ?label\nORDER BY DESC(?progetti)\nLIMIT 20",
           "dimension": "vocabularies"
+        },
+        {
+          "id": "opencup-enti-titolari-progetti",
+          "title": "Enti titolari con più progetti",
+          "question": "Quali enti pubblici titolari hanno più progetti nell'hub, usando il collegamento owl:sameAs con IndicePA?",
+          "sparql": "PREFIX pi: <https://w3id.org/italia/PublicInvestment/onto/PublicInvestment/>\nPREFIX cov: <https://w3id.org/italia/onto/COV/>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nSELECT ?org ?name (COUNT(DISTINCT ?cup) AS ?progetti)\nWHERE {\n  ?cup a pi:Progetto_di_investimento_pubblico ; pi:ha_soggetto_titolare ?titolare .\n  ?org owl:sameAs ?titolare ; cov:legalName ?name .\n}\nGROUP BY ?org ?name\nORDER BY DESC(?progetti)\nLIMIT 20",
+          "dimension": "integration"
+        },
+        {
+          "id": "opencup-aggiudicazioni-per-anno",
+          "title": "Aggiudicazioni per anno",
+          "question": "Come sono distribuite aggiudicazioni e importi per anno?",
+          "sparql": "PREFIX pctr: <https://w3id.org/italia/onto/PublicContract/>\nSELECT ?anno (COUNT(DISTINCT ?award) AS ?aggiudicazioni) (SUM(?amount) AS ?importoTotale)\nWHERE {\n  ?award a pctr:Award ; pctr:awardDate ?date ; pctr:awardAmount ?amount .\n  BIND(SUBSTR(STR(?date), 1, 4) AS ?anno)\n}\nGROUP BY ?anno\nORDER BY ?anno",
+          "dimension": "contracts"
         }
       ],
-      "input_fingerprint": "cfd9bbf94550a9dda3a56e5b08ee75c1d3bd0ad8eca0cec40bc9250ecc11c4a4",
+      "input_fingerprint": "094dddfa8f7e5d9e2f63fe9ae8d2fe254e1b917e8036783e5b65618cf99746ad",
       "rete_graph_version": "0.7.8"
     },
     {
@@ -63,9 +77,9 @@
       "description": "Grafo Linked Data seedato dai report Monithon: monitoraggio civico, progetti OpenCoesione, progetti OpenCUP, lotti ANAC/SCP ed enti, con ontologie e vocabolari controllati locali inclusi.",
       "file": "monithon-hub.rete",
       "path": "data/rete/monithon-hub.rete",
-      "size_bytes": 1891245,
+      "size_bytes": 1892131,
       "quads": 96323,
-      "content_hash": "3491a14189af6495946478b058d24653",
+      "content_hash": "1fa5a0de92b7d59412f05123fe52964d",
       "source_files": [
         "LD/ttl/all_monithon.ttl",
         "LD/ontologies/public-investment/latest/public-investment.ttl",
@@ -83,7 +97,7 @@
         "LD/opencoesione/controlled-vocabularies/tipologia-aiuto/latest/tipologia_aiuto.ttl"
       ],
       "license_note": "Licenze miste: verificare la pagina Fonti del sito e le note di provenienza dei singoli dataset prima del riuso.",
-      "examples_count": 4,
+      "examples_count": 6,
       "examples": [
         {
           "id": "monithon-report-conteggi",
@@ -112,9 +126,23 @@
           "question": "Quanti progetti OpenCoesione ci sono per stato progettuale?",
           "sparql": "PREFIX oc: <https://w3id.org/italia/draft/OpenCoesione/onto/OpenCoesione/>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nSELECT ?stato ?label (COUNT(DISTINCT ?progetto) AS ?progetti)\nWHERE {\n  ?progetto a oc:Progetto_di_coesione ; oc:ha_stato_progetto ?stato .\n  ?stato skos:prefLabel ?label .\n  FILTER(lang(?label) = \"it\" || lang(?label) = \"\")\n}\nGROUP BY ?stato ?label\nORDER BY DESC(?progetti)",
           "dimension": "cohesion"
+        },
+        {
+          "id": "monithon-report-recenti",
+          "title": "Report Monithon recenti",
+          "question": "Quali sono i report di monitoraggio civico più recenti e a quale CUP si collegano?",
+          "sparql": "PREFIX schema: <https://schema.org/>\nPREFIX dct: <http://purl.org/dc/terms/>\nSELECT ?report ?title ?data ?cup\nWHERE {\n  ?report a schema:Report ; dct:title ?title ; dct:issued ?data .\n  OPTIONAL {\n    ?report schema:about ?cup .\n    FILTER(STRSTARTS(STR(?cup), \"https://w3id.org/italia/PublicInvestment/data/CUP/\"))\n  }\n}\nORDER BY DESC(?data)\nLIMIT 20",
+          "dimension": "overview"
+        },
+        {
+          "id": "monithon-report-per-tema",
+          "title": "Report per tema sintetico",
+          "question": "Quali temi sintetici OpenCoesione ricevono più monitoraggio civico?",
+          "sparql": "PREFIX oc: <https://w3id.org/italia/draft/OpenCoesione/onto/OpenCoesione/>\nPREFIX schema: <https://schema.org/>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nSELECT ?tema ?label (COUNT(DISTINCT ?report) AS ?report)\nWHERE {\n  ?report a schema:Report ; schema:about ?cup .\n  ?progetto a oc:Progetto_di_coesione ; oc:ha_cup ?cup ; oc:ha_tema_sintetico ?tema .\n  ?tema skos:prefLabel ?label .\n  FILTER(lang(?label) = \"it\")\n}\nGROUP BY ?tema ?label\nORDER BY DESC(?report)\nLIMIT 20",
+          "dimension": "integration"
         }
       ],
-      "input_fingerprint": "07c251c5ce642f9e3843c357eab8f36dc1e3199712151fa3f673000631c21c63",
+      "input_fingerprint": "af85e92f1b494ba97bc77079dcd5a5b31419f5f47b1052f1bc1dc5b0dd1bfbbd",
       "rete_graph_version": "0.7.8"
     }
   ]

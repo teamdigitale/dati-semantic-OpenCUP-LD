@@ -168,6 +168,45 @@ MAIN_EXAMPLES = (
         ),
         dimension="vocabularies",
     ),
+    ExampleQuery(
+        id="opencup-enti-titolari-progetti",
+        title="Enti titolari con più progetti",
+        question="Quali enti pubblici titolari hanno più progetti nell'hub, usando il collegamento owl:sameAs con IndicePA?",
+        sparql=sparql(
+            """
+            PREFIX pi: <https://w3id.org/italia/PublicInvestment/onto/PublicInvestment/>
+            PREFIX cov: <https://w3id.org/italia/onto/COV/>
+            PREFIX owl: <http://www.w3.org/2002/07/owl#>
+            SELECT ?org ?name (COUNT(DISTINCT ?cup) AS ?progetti)
+            WHERE {
+              ?cup a pi:Progetto_di_investimento_pubblico ; pi:ha_soggetto_titolare ?titolare .
+              ?org owl:sameAs ?titolare ; cov:legalName ?name .
+            }
+            GROUP BY ?org ?name
+            ORDER BY DESC(?progetti)
+            LIMIT 20
+            """
+        ),
+        dimension="integration",
+    ),
+    ExampleQuery(
+        id="opencup-aggiudicazioni-per-anno",
+        title="Aggiudicazioni per anno",
+        question="Come sono distribuite aggiudicazioni e importi per anno?",
+        sparql=sparql(
+            """
+            PREFIX pctr: <https://w3id.org/italia/onto/PublicContract/>
+            SELECT ?anno (COUNT(DISTINCT ?award) AS ?aggiudicazioni) (SUM(?amount) AS ?importoTotale)
+            WHERE {
+              ?award a pctr:Award ; pctr:awardDate ?date ; pctr:awardAmount ?amount .
+              BIND(SUBSTR(STR(?date), 1, 4) AS ?anno)
+            }
+            GROUP BY ?anno
+            ORDER BY ?anno
+            """
+        ),
+        dimension="contracts",
+    ),
 )
 
 MONITHON_EXAMPLES = (
@@ -265,6 +304,51 @@ MONITHON_EXAMPLES = (
             """
         ),
         dimension="cohesion",
+    ),
+    ExampleQuery(
+        id="monithon-report-recenti",
+        title="Report Monithon recenti",
+        question="Quali sono i report di monitoraggio civico più recenti e a quale CUP si collegano?",
+        sparql=sparql(
+            """
+            PREFIX schema: <https://schema.org/>
+            PREFIX dct: <http://purl.org/dc/terms/>
+            SELECT ?report ?title ?data ?cup
+            WHERE {
+              ?report a schema:Report ; dct:title ?title ; dct:issued ?data .
+              OPTIONAL {
+                ?report schema:about ?cup .
+                FILTER(STRSTARTS(STR(?cup), "https://w3id.org/italia/PublicInvestment/data/CUP/"))
+              }
+            }
+            ORDER BY DESC(?data)
+            LIMIT 20
+            """
+        ),
+        dimension="overview",
+    ),
+    ExampleQuery(
+        id="monithon-report-per-tema",
+        title="Report per tema sintetico",
+        question="Quali temi sintetici OpenCoesione ricevono più monitoraggio civico?",
+        sparql=sparql(
+            """
+            PREFIX oc: <https://w3id.org/italia/draft/OpenCoesione/onto/OpenCoesione/>
+            PREFIX schema: <https://schema.org/>
+            PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+            SELECT ?tema ?label (COUNT(DISTINCT ?report) AS ?report)
+            WHERE {
+              ?report a schema:Report ; schema:about ?cup .
+              ?progetto a oc:Progetto_di_coesione ; oc:ha_cup ?cup ; oc:ha_tema_sintetico ?tema .
+              ?tema skos:prefLabel ?label .
+              FILTER(lang(?label) = "it")
+            }
+            GROUP BY ?tema ?label
+            ORDER BY DESC(?report)
+            LIMIT 20
+            """
+        ),
+        dimension="integration",
     ),
 )
 
